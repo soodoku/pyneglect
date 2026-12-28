@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import string
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -37,7 +38,10 @@ def gh_slug(url: str | None) -> str | None:
         return None
     url = url.strip().removeprefix("git+")
     url = url.replace("git@github.com:", "https://github.com/")
-    parsed = urlsplit(url)
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return None
     if parsed.hostname != "github.com" or parsed.scheme not in {"http", "https", "ssh", "git"}:
         return None
     parts = parsed.path.strip("/").split("/")
@@ -47,20 +51,41 @@ def gh_slug(url: str | None) -> str | None:
     repo = repo.removesuffix(".git")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+", owner) or not re.fullmatch(r"[A-Za-z0-9_.-]+", repo):
         return None
-    if owner.lower() in {"orgs", "users", "topics", "features", "settings"}:
+    if owner in {".", ".."} or repo in {".", ".."}:
+        return None
+    if owner.lower() in {
+        "orgs",
+        "users",
+        "topics",
+        "features",
+        "settings",
+        "sponsors",
+        "marketplace",
+        "collections",
+        "explore",
+    }:
         return None
     return f"{owner}/{repo}".lower()
 
 
+# PyPA's well-known project URLs normalize labels before exact matching.
+# https://packaging.python.org/en/latest/specifications/well-known-project-urls/
+_DELETE = str.maketrans("", "", string.punctuation + string.whitespace)
+_SOURCE = ("source", "sourcecode", "repository", "code", "github", "homepage", "home")
+_TRACKER = ("issues", "issue", "bugs", "bug", "tracker", "issuetracker", "bugtracker")
+
+
 def package_repo(info: dict) -> str | None:
-    urls = info.get("project_urls") or {}
-    # Prefer explicit source links over issue trackers or documentation repositories.
-    priorities = ("source", "repository", "code", "github", "homepage", "home", "bug", "issue")
-    for word in priorities:
-        for label, url in urls.items():
-            if word in label.lower() and (slug := gh_slug(url)):
-                return slug
-    return gh_slug(info.get("home_page"))
+    links = {}
+    for label, url in (info.get("project_urls") or {}).items():
+        if slug := gh_slug(url):
+            links.setdefault(label.translate(_DELETE).lower(), slug)
+    for label in _SOURCE:
+        if label in links:
+            return links[label]
+    if home := gh_slug(info.get("home_page")):
+        return home
+    return next((links[label] for label in _TRACKER if label in links), None)
 
 
 def ranking(payload: dict, month: str, limit: int, now: datetime) -> dict:
