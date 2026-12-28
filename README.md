@@ -16,7 +16,12 @@ ClickHouse collector ranks downloads in the **previous calendar month**.
 The report records that window and the source update date. A changed source or
 stale edition stops collection.
 
-PyPI project metadata maps packages to GitHub, with ecosyste.ms as a fallback.
+We match [normalized PyPI project labels](https://packaging.python.org/en/latest/specifications/well-known-project-urls/)
+to GitHub links. We prefer source links, then home pages, then issue trackers.
+An explicit source label without a usable GitHub repository leaves the package
+unmapped, even when an issue tracker points to GitHub. We consult ecosyste.ms
+when the PyPI record has neither a declared source nor a recognized GitHub link.
+A recognized link that GitHub cannot resolve is recorded as unavailable.
 Packages sharing a repository, including redirected names, become one row.
 Downloads are the largest associated package's count, never a sum of siblings or
 an estimate of users.

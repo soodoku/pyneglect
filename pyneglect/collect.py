@@ -19,6 +19,7 @@ from .model import (
     exclusions,
     gh_slug,
     grouped,
+    has_source,
     month_start,
     package_repo,
     ranking,
@@ -152,7 +153,7 @@ async def mapping(client: Client, package: str) -> dict:
     info = payload["info"]
     slug = package_repo(info)
     via = "PyPI project metadata"
-    if not slug:
+    if not slug and not has_source(info):
         # Mapping is required. If its fallback fails, retry the package on resume.
         eco = await client.request(ECOPACKAGES + package)
         slug = gh_slug((eco or {}).get("repository_url"))

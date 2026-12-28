@@ -27,6 +27,9 @@ from pyneglect.model import (
         ("https://github.com.evil.test/org/repo", None),
         ("https://evil.test/github.com/org/repo", None),
         ("https://github.com/orgs/org", None),
+        ("https://www.github.com/org/repo", "org/repo"),
+        ("https://github.com/apps/sample", None),
+        ("https://github.com/advisories/other", None),
         (None, None),
     ],
 )
@@ -143,3 +146,37 @@ def test_snapshot_accounts_for_every_package(snapshot):
     snapshot["counts"].update(repositories=0, eligible=0)
     with pytest.raises(ValueError, match="Incomplete"):
         validate_snapshot(snapshot)
+
+
+@pytest.mark.parametrize("label", ["Resources", "Code of Conduct", "GitHub Sponsors"])
+def test_inexact_label_cannot_outvote_the_project(label):
+    links = {label: "https://github.com/org/other", "Home Page": "https://github.com/org/real"}
+    assert package_repo({"project_urls": links}) == "org/real"
+
+
+@pytest.mark.parametrize("label", ["Source_Code", "RepoSitory", "Source-Code", "GitHub"])
+def test_source_labels_win_over_bug_tracker(label):
+    links = {"Issues": "https://github.com/org/tracker", label: "https://github.com/org/project"}
+    assert package_repo({"project_urls": links}) == "org/project"
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "https://github.com/sponsors/other",
+        "https://github.com/marketplace/actions/sample",
+        "https://github.com/org/../other",
+        "https://[bad",
+    ],
+)
+def test_non_repository_source_falls_through(bad):
+    links = {"Source": bad, "Repository": "https://github.com/org/good"}
+    assert package_repo({"project_urls": links}) == "org/good"
+
+
+def test_home_page_is_preferred_to_external_issue_tracker():
+    info = {
+        "project_urls": {"Bugs": "https://github.com/org/shared-tracker/issues"},
+        "home_page": "https://github.com/org/project",
+    }
+    assert package_repo(info) == "org/project"
