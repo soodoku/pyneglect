@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 from pyneglect.client import Client, CollectionError
-from pyneglect.collect import GQL, collect, enrich, github_batch, github_collect
+from pyneglect.collect import GQL, collect, enrich, github_batch, github_collect, mapping
 from pyneglect.model import SOURCE
 
 
@@ -147,3 +147,21 @@ async def test_optional_outage_stops_enrichment_but_keeps_unknowns():
     assert len(results) == 30
     assert all(r["contributors"] is None for r in results.values())
     assert results["org/29"]["commit_status"] == "not collected"
+
+
+async def test_declared_external_source_is_not_an_issue_tracker():
+    class Metadata:
+        async def request(self, url):
+            assert "pypi.org/pypi/" in url
+            return {
+                "info": {
+                    "project_urls": {
+                        "Source": "https://gitlab.com/org/project",
+                        "Issues": "https://github.com/org/tracker",
+                    }
+                }
+            }
+
+    record = await mapping(Metadata(), "example")
+    assert record["repo"] is None
+    assert record["reason"] == "no supported GitHub mapping"

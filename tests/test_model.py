@@ -27,6 +27,9 @@ from pyneglect.model import (
         ("https://github.com.evil.test/org/repo", None),
         ("https://evil.test/github.com/org/repo", None),
         ("https://github.com/orgs/org", None),
+        ("https://www.github.com/org/repo", "org/repo"),
+        ("https://github.com/apps/sample", None),
+        ("https://github.com/advisories/other", None),
         (None, None),
     ],
 )

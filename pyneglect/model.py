@@ -42,7 +42,12 @@ def gh_slug(url: str | None) -> str | None:
         parsed = urlsplit(url)
     except ValueError:
         return None
-    if parsed.hostname != "github.com" or parsed.scheme not in {"http", "https", "ssh", "git"}:
+    if parsed.hostname not in {"github.com", "www.github.com"} or parsed.scheme not in {
+        "http",
+        "https",
+        "ssh",
+        "git",
+    }:
         return None
     parts = parsed.path.strip("/").split("/")
     if len(parts) < 2:
@@ -54,6 +59,8 @@ def gh_slug(url: str | None) -> str | None:
     if owner in {".", ".."} or repo in {".", ".."}:
         return None
     if owner.lower() in {
+        "apps",
+        "advisories",
         "orgs",
         "users",
         "topics",
@@ -71,8 +78,15 @@ def gh_slug(url: str | None) -> str | None:
 # PyPA's well-known project URLs normalize labels before exact matching.
 # https://packaging.python.org/en/latest/specifications/well-known-project-urls/
 _DELETE = str.maketrans("", "", string.punctuation + string.whitespace)
-_SOURCE = ("source", "sourcecode", "repository", "code", "github", "homepage", "home")
+_SOURCE = ("source", "sourcecode", "repository", "code", "github")
 _TRACKER = ("issues", "issue", "bugs", "bug", "tracker", "issuetracker", "bugtracker")
+
+
+def has_source(info: dict) -> bool:
+    return any(
+        label.translate(_DELETE).lower() in _SOURCE and bool(url)
+        for label, url in (info.get("project_urls") or {}).items()
+    )
 
 
 def package_repo(info: dict) -> str | None:
@@ -81,6 +95,11 @@ def package_repo(info: dict) -> str | None:
         if slug := gh_slug(url):
             links.setdefault(label.translate(_DELETE).lower(), slug)
     for label in _SOURCE:
+        if label in links:
+            return links[label]
+    if has_source(info):
+        return None
+    for label in ("homepage", "home"):
         if label in links:
             return links[label]
     if home := gh_slug(info.get("home_page")):
