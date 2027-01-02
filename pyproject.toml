@@ -3,7 +3,7 @@ name = "pyneglect"
 version = "0.1.0"
 description = "Monthly discovery of popular Python projects with open issues"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 dependencies = ["httpx>=0.28", "jinja2>=3.1", "tenacity>=9"]
 keywords = ["pypi", "open-source", "github", "discovery"]
 classifiers = [
@@ -33,7 +33,7 @@ asyncio_mode = "auto"
 testpaths = ["tests"]
 
 [tool.ruff]
-target-version = "py312"
+target-version = "py314"
 line-length = 100
 
 [tool.ruff.lint]
