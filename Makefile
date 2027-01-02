@@ -13,4 +13,4 @@ report:
 	uv run pyneglect run
 
 ci-docker:
-	docker run --rm -v "$(CURDIR):/app" -w /app python:3.12-slim sh -c 'pip install uv && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv sync --locked && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run ruff check . && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run ruff format --check . && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run pytest'
+	docker run --rm -v "$(CURDIR):/app" -w /app python:3.14-slim sh -c 'pip install uv && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv sync --locked && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run ruff check . && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run ruff format --check . && UV_PROJECT_ENVIRONMENT=/tmp/pyneglect-venv uv run pytest'

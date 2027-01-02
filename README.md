@@ -35,7 +35,7 @@ There is no weighted score or reward for a larger backlog.
 
 ## Run
 
-Requires Python 3.12+, [uv](https://docs.astral.sh/uv/), and GitHub authentication.
+Requires Python 3.14+, [uv](https://docs.astral.sh/uv/), and GitHub authentication.
 Use `gh auth login`, or set `GH_TOKEN`/`GITHUB_TOKEN` with access to public GitHub data.
 No BigQuery, billing account, or paid API is used.
 
@@ -133,7 +133,7 @@ uv run python tests/browser_check.py site
 
 `make check` runs Ruff linting/format checks, pytest, and
 [actionlint](https://github.com/rhysd/actionlint) (install separately). Docker uses
-the standard `python:3.12-slim` image. Browser checks require a rendered edition.
+the standard `python:3.14-slim` image. Browser checks require a rendered edition.
 
 Sources: [PyPI JSON API](https://docs.pypi.org/api/json/),
 [GitHub GraphQL](https://docs.github.com/en/graphql/reference), and
