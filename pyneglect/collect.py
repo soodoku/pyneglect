@@ -192,7 +192,7 @@ async def optional_commits(client: Client, slug: str) -> dict:
         async with asyncio.timeout(20):
             payload = await client.request(ECOCOMMITS + quote(slug, safe=""))
         return commit_metrics(payload, datetime.now(UTC))
-    except (CollectionError, ValueError, TypeError, TimeoutError):
+    except CollectionError, ValueError, TypeError, TimeoutError:
         LOG.warning("Optional contributor data unavailable for %s", slug)
         return {"contributors": None, "commits_synced_at": None, "commit_status": "unavailable"}
 
